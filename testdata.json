@@ -1,0 +1,39 @@
+{
+    "apps": [
+        {
+            "id": "amogus",
+            "title": "amogus",
+            "ownerName": "sus",
+            "ownerId": "sus-dev",
+            "version": "2.1.3.7",
+            "icon": "PATH_TO_PNG_ICON",
+            "promoDescription": "",
+            "description": "najlepszy amogus",
+            "packageName": "com.amogus",
+            "isGame": false,
+            "apk": "RELATIVE_PATH_TO_APK",
+            "numDownloads": "404",
+            "numRaters": 2,
+            "avgRating": "5.0",
+            "comments": [
+                {
+                    "creatorId": "z",
+                    "creatorName": "zzzzz",
+                    "creationTime": 1,
+                    "rating": 5,
+                    "text": "bardzo sus"
+                },
+                {
+                    "creatorId": "x",
+                    "creatorName": "424242",
+                    "creationTime": 1757257692800,
+                    "rating": 1,
+                    "text": "przyszedł jeden z drugim i mi wybombił"
+                }
+            ]
+        }
+    ],
+    "ownedAssetIds": [],
+    "ip": "192.168.1.7",
+    "port": 80
+}

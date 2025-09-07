@@ -1,0 +1,109 @@
+syntax = "proto2";
+package market_request;
+
+message requestProperties {
+    optional string authToken = 1;
+    optional bool isSecureAuth = 2;
+    optional int32 versionCode = 3;
+    repeated string assetId = 4;
+    optional string deviceData = 5; /* [CODENAME]:[ANDROID SDK VERSION]*/
+    optional string language = 6;
+    optional string country = 7;
+    optional string operator = 8;
+    optional string simOperator = 9;
+    optional string operatorNumericName = 10;
+    optional string simOperatorNumericName = 11;
+    optional string clientId = 12;
+    optional string loggingId = 13;
+}
+
+message assetsRequest {
+    optional int32 assetType = 1;
+    optional string query = 2;
+    optional int32 categoryId = 3;
+    repeated string assetId = 4;
+    optional bool getVendingHistory = 5;
+    optional bool getVendingInfo = 6;
+    optional int32 sort = 7;
+
+    /*
+    ^^^
+
+    0 == NONE
+    1 == POPULAR
+    2 == NEWEST
+    3 == FEATURED
+    */
+
+    optional int64 startIndex = 8;
+    optional int64 entriesCount = 9;
+    optional int32 viewFilter = 10;
+
+    /*
+    ^^^    
+    
+    0 == ALL
+    1 == FREE
+    2 == PAID
+    */
+
+    optional string ranking = 11;
+    optional bool hasCarrierChannel = 12;
+    repeated string pendingDownloadAssets = 13;
+    optional bool reconstructVendingHistory = 14;
+}
+
+message imageRequest {
+    required string assetId = 1;
+    optional int32 imageUsage = 3;
+    optional string imageId = 4;
+}
+
+message categoriesRequest {
+    optional bool prefetchPromoData = 1;
+}
+
+message marketMetadataRequest {
+    optional bytes deviceConfig = 2;
+    optional bool isRoaming = 3;
+}
+
+message commentsRequest {
+    required string assetId = 1;
+    optional int64 startIndex = 2;
+    optional int64 numEntries = 3;
+    optional bool shouldHaveOwnComment = 4;
+}
+
+message getAssetsRequest {
+    required string assetId = 1;
+}
+
+message carrierInfoRequest {
+
+}
+
+message reconstructDatabaseRequest {
+    optional bool retrieveFullHistory = 1;
+}
+
+message checkForNotificationsRequest {
+
+}
+
+message root {
+    required requestProperties propertiesRequest = 1;
+    repeated group RequestContent = 2 {
+        /*z;*/
+        optional assetsRequest assets = 4;
+        optional commentsRequest comments = 5;
+        optional getAssetsRequest getAssets = 10;
+        optional imageRequest image = 11;
+        optional marketMetadataRequest metadata = 19;
+        optional categoriesRequest category = 21;
+        optional carrierInfoRequest carrier = 22;
+        /*seen in v2.2.6*/
+        optional checkForNotificationsRequest notifications = 33;
+        optional reconstructDatabaseRequest reconstructDb = 36;
+    }
+}

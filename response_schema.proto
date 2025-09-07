@@ -1,0 +1,223 @@
+syntax = "proto2";
+
+/*^^^ proto2 is used because of properties
+unsupported by proto3 but expected by market*/
+
+package market_response;
+
+message responseProperties {
+    optional int32 result = 1; 
+    /*
+    ^^^
+    
+    0 == OK
+    1 == BAD_REQUEST
+    2 == INTERNAL_SERVICE_ERROR
+    3 == NOT_MODIFIED
+
+    */
+    optional int32 maxAge = 2;
+    optional string etag = 3;
+}
+
+message responseAsset {
+    optional string id = 1;
+    optional string title = 2;
+    optional int32 type = 3;
+
+    /*
+    ^^^
+
+    0 == NONE
+    1 == APPLICATION
+    2 == RINGTONE
+    3 == WALLPAPER
+    4 == GAME
+    
+    */
+    optional string ownerName = 4;
+    optional string version = 5;
+    optional string price = 6;  /*unset if FREE*/
+    optional string rating = 7;
+    optional int32 numRaters = 8;
+    /*9 == purchaseInfo == protoBuf*/
+    message purchaseInfo {
+        optional int64 purchaseTime = 10;
+        optional int64 refundTimeout = 11;
+    }
+    optional purchaseInfo purchaseinfo = 9;
+    optional string ownerId = 22;
+    optional string packageName = 24;
+    optional group ExtendedInfo = 12 {
+        /*az; dummy comment to fix syntax highlighting on vscode*/
+        optional string description = 13;
+        optional string category = 18;
+        optional int64 installationSize = 16;
+        optional bool isForwardLocked = 19;
+        optional string downloadCount = 23;
+        optional int32 screenshotCount = 30;
+        optional string promotionalDescription = 31;
+    }
+}
+
+message responseAssets {
+    repeated responseAsset asset = 1;
+    optional int64 totalAssets = 2;
+}
+
+message responseComment {
+    optional string text = 1;
+    optional int32 rating = 2;
+    optional string creatorName = 3;
+    optional int64 creationTime = 4;
+    optional string creatorId = 5;
+}
+
+message responseComments {
+    repeated responseComment comment = 1;
+    optional int64 commentsCount = 2;
+    optional responseComment selfComment = 3;
+}
+
+message responseImage {
+    optional bytes image = 1;
+    optional int32 density = 2;
+}
+
+message responseCategory {
+    optional int32 assetType = 2;
+    optional string categoryId = 3;
+    required string categoryDisplay = 4;
+    optional string categorySubtitle = 5;
+    repeated string newAssets = 6;
+    repeated string homeAssets = 7;
+    repeated responseCategory subcategory = 8;
+    repeated string paidAssets = 9;
+    repeated string freeAssets = 10;
+}
+
+message responseCategories {
+    repeated responseCategory category = 1;
+}
+
+message responseCarrierData {
+    required bool carrierChannelEnabled = 1;
+}
+
+message responseMetadata {
+    required int32 latestVersionCode = 1;
+    optional string latestClientUrl = 2;
+    optional bool paidAppsEnabled = 3;
+    /*4 == billing params*/
+    optional bool enabledPostComments = 5;
+}
+
+message getAssetResponse {
+    optional group Asset = 1 {
+        /*AZ;*/
+        required string assetId = 2;
+        required string name = 3;
+        required string type = 4;
+        required string packageName = 5;
+        required string blobUrl = 6;
+        required string signature = 7;
+        required int64 installSize = 8;
+    }
+}
+
+message responseSubcategories {
+    repeated group Subcategory = 1 {
+        /*az;*/
+        required string displayName = 2;
+        optional string subcategoryId = 3;
+    }
+}
+
+message reconstructDatabase {
+    message dbData {
+        required string packageName = 1;
+        required int32 versionCode = 2;
+        required string assetId = 3;
+    }
+    repeated dbData part = 1; 
+}
+
+message root {
+    repeated group Response = 1 {
+        /*az; dummy comment to fix syntax highlighting on vscode*/
+        required responseProperties properties = 2;
+        required responseAssets assets = 3;
+        optional responseComments comments = 4;
+        optional getAssetResponse getAsset = 9;
+        optional responseImage image = 10;
+        optional responseSubcategories subcategories = 13;
+        optional responseMetadata metadata = 18;
+        required responseCategories categories = 20;
+        optional responseCarrierData carrier = 21;
+        optional reconstructDatabase dbReconstruct = 35; /*seen in v2.2.6*/
+    }
+    /*repeated responseWrapper res = 1;*/
+}
+
+/*RESPONSE_PROTO.addElement(
+1050, 1,
+new ProtoBufType("RESPONSE").addElement(283, 2, RESPONSE_PROPERTIES_PROTO)
+                            .addElement(539, 3, ASSETS_RESPONSE_PROTO)
+                            .addElement(539, 4, COMMENTS_RESPONSE_PROTO)
+                            .addElement(539, 5, MODIFY_COMMENT_RESPONSE_PROTO)
+                            .addElement(539, 6, PURCHASE_POST_RESPONSE_PROTO)
+                            .addElement(539, 7, PURCHASE_ORDER_RESPONSE_PROTO)
+                            .addElement(539, 8, CONTENT_SYNC_RESPONSE_PROTO)
+                            .addElement(539, 9, GET_ASSET_RESPONSE_PROTO)
+                            .addElement(539, 10, GET_IMAGE_RESPONSE_PROTO)
+                            .addElement(539, 11, REFUND_RESPONSE_PROTO)
+                            .addElement(539, 12, PURCHASE_METADATA_RESPONSE_PROTO)
+                            .addElement(539, 13, GET_SUB_CATEGORIES_RESPONSE_PROTO)
+                            .addElement(539, 15, UNINSTALL_REASON_RESPONSE_PROTO)
+                            .addElement(539, 16, RATE_COMMENT_RESPONSE_PROTO)
+                            .addElement(539, 17, CHECK_LICENSE_RESPONSE_PROTO)
+                            .addElement(539, 18, GET_MARKET_METADATA_RESPONSE_PROTO)
+                            .addElement(539, 20, GET_CATEGORIES_RESPONSE_PROTO)
+                            .addElement(539, 21, GET_CARRIER_INFO_RESPONSE_PROTO)
+                            .addElement(539, 23, RESTORE_APPLICATIONS_RESPONSE_PROTO)
+                            .addElement(1051, 19, PREFETCHED_BUNDLE_PROTO));
+*/
+
+/*
+
+^^^ param 1 (int):
+
+https://android.googlesource.com/platform/external/protobuf/+/eclair-passion-release/src/com/google/common/io/protocol/ProtoBufType.java:
+
+public static final int TYPE_UNDEFINED = 16;
+public static final int TYPE_DOUBLE = 17;
+public static final int TYPE_FLOAT = 18;
+public static final int TYPE_INT64 = 19;
+public static final int TYPE_UINT64 = 20;
+public static final int TYPE_INT32 = 21;
+public static final int TYPE_FIXED64 = 22;
+public static final int TYPE_FIXED32 = 23;
+public static final int TYPE_BOOL = 24;
+public static final int TYPE_DATA = 25;
+public static final int TYPE_GROUP = 26;
+public static final int TYPE_MESSAGE = 27;
+public static final int TYPE_TEXT = 28;
+public static final int TYPE_UINT32 = 29;
+public static final int TYPE_ENUM = 30;
+public static final int TYPE_SFIXED32 = 31;
+public static final int TYPE_SFIXED64 = 32;
+
+// new protobuf 2 types
+public static final int TYPE_SINT32 = 33;
+public static final int TYPE_SINT64 = 34;
+public static final int TYPE_BYTES = 35;
+public static final int TYPE_STRING = 36;
+public static final int MASK_TYPE = 0x0ff;
+public static final int MASK_MODIFIER = 0x0ff00;
+public static final int REQUIRED = 0x100;
+public static final int OPTIONAL = 0x200;
+public static final int REPEATED = 0x400;
+
+BITWISE [FIELDTYPE1 (REQUIRED/OPTIONAL/REPEATED) (0x100/0x200/0x400)] | [FIELDTYPE2 (STRING/MESSAGE/GROUP/...)]
+
+*/
